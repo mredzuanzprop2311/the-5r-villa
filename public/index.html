@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>THE 5R VILLA - Calendar V2.1 Click-to-Booking</title>
+<title>THE 5R VILLA — Kalendar &amp; Harga Semalam</title>
 <style>
 *{box-sizing:border-box}body{font-family:Arial,sans-serif;background:#f4f7fb;margin:0;color:#172033}
 .wrap{max-width:900px;margin:25px auto;padding:16px}.card{background:#fff;padding:22px;border-radius:18px;box-shadow:0 8px 24px #0001}
@@ -71,10 +71,26 @@ h1{margin-bottom:4px}.sub{color:#667085}.nav{display:flex;align-items:center;jus
 .bookingFoot{font-size:11px;color:#667085;margin-top:9px;line-height:1.45}
 @media(max-width:650px){.bookingBox{margin:12px auto;padding:18px}.bookingGrid{grid-template-columns:1fr}.bookingTitle{font-size:21px}}
 </style>
+
+<style id="nightly-pricing-style">
+.nightlyPrice{margin-top:7px;font-size:clamp(12px,2.8vw,17px);font-weight:800;color:#715413;line-height:1.25;white-space:nowrap}
+.nightlyUnit{display:block;font-size:11px;color:#667085;font-weight:400}
+.rateLegend{padding:12px;border:1px solid #d4af3766;border-radius:10px;background:#fffcf2;font-size:14px;line-height:1.7;margin:12px 0;color:#594317}
+.rateNote{font-size:13px;line-height:1.5;color:#667085;margin:8px 0}
+.day{min-height:112px}.day .state{margin-top:6px}
+.quoteRows{display:grid;gap:6px;margin:10px 0}.quoteRow{display:flex;justify-content:space-between;gap:10px}.quoteTotal{border-top:1px solid #d4af3766;padding-top:10px;font-weight:800}.quoteCaution{color:#92400e;margin-top:8px}
+#localPriceEditor{margin-top:18px;padding:14px;border:1px solid #d4af37;border-radius:12px;background:#fffcf2;font-size:14px;line-height:1.6}
+#localPriceEditor label{display:block;margin:10px 0}#localPriceEditor input{display:block;max-width:100%;padding:9px;border:1px solid #cbd5e1;border-radius:7px;font:inherit}
+#localPriceEditor button{padding:10px 14px;border:0;border-radius:8px;background:#17365d;color:white;font:inherit;cursor:pointer;margin:6px 4px 0 0}
+@media(max-width:650px){.day{min-height:100px;padding:6px 2px}.nightlyPrice{font-size:12px;letter-spacing:-.4px}.nightlyUnit{font-size:10px}.state{font-size:8px}.card{padding:10px}.wrap{padding:6px}.rateLegend{font-size:13px}}
+</style>
 </head>
 <body><div class="wrap"><div class="card">
 <h1>THE 5R VILLA</h1>
-<div class="sub">Semak Tarikh Kekosongan • Live Calendar</div>
+<div class="sub">Semak Tarikh Kekosongan &amp; Harga Semalam</div>
+<div id="rateLegend" class="rateLegend"></div>
+<div class="rateLegend"><b>Promo 2 malam</b> · Diskaun RM100 bagi setiap tempahan tepat 2 malam.</div>
+<div id="rateCoverage" class="rateNote"></div>
 <!-- V2.12 Mobile Alignment Fix -->
 <div class="legend"><span><i class="dot green"></i>Available</span><span><i class="dot red"></i>Booked</span><span><i class="dot yellow"></i>Hari ini</span></div>
 <div class="nav"><button id="prev">←</button><div id="month" class="month"></div><button id="next">→</button></div>
@@ -92,7 +108,7 @@ h1{margin-bottom:4px}.sub{color:#667085}.nav{display:flex;align-items:center;jus
 <div id="airbnbDiagnostic" style="margin-top:8px;font-size:12px;color:#7c2d12"></div>
 <div id="status" class="status">Memuatkan tarikh...</div>
 <div class="bookingHint">📅 Tekan mana-mana tarikh <b>AVAILABLE</b> untuk terus buka borang Semak Tempahan.</div>
-<div class="privacy">Untuk privasi tetamu, halaman ini hanya memaparkan status tarikh. Nama, nombor telefon, platform, harga dan maklumat bayaran tidak dipaparkan.</div>
+<div class="privacy">Untuk privasi tetamu, halaman ini memaparkan status tarikh dan kadar sewaan semalam. Maklumat peribadi tetamu serta bayaran tempahan terdahulu dirahsiakan.</div>
 </div></div>
 
 <div id="bookingModal" aria-hidden="true">
@@ -129,6 +145,135 @@ h1{margin-bottom:4px}.sub{color:#667085}.nav{display:flex;align-items:center;jus
   </div>
 </div>
 
+
+<script id="pricingConfig" type="application/json">{
+  "weekday": 690,
+  "weekend": 790,
+  "holiday": 820,
+  "schoolRanges": [
+    [
+      "2026-01-01",
+      "2026-01-11"
+    ],
+    [
+      "2026-02-16",
+      "2026-02-20"
+    ],
+    [
+      "2026-03-19",
+      "2026-03-29"
+    ],
+    [
+      "2026-05-23",
+      "2026-06-07"
+    ],
+    [
+      "2026-08-29",
+      "2026-09-06"
+    ],
+    [
+      "2026-11-09",
+      "2026-11-10"
+    ],
+    [
+      "2026-12-05",
+      "2026-12-31"
+    ],
+    [
+      "2027-01-01",
+      "2027-01-03"
+    ],
+    [
+      "2027-02-05",
+      "2027-02-12"
+    ],
+    [
+      "2027-03-06",
+      "2027-03-14"
+    ],
+    [
+      "2027-05-18",
+      "2027-05-19"
+    ],
+    [
+      "2027-05-21",
+      "2027-06-06"
+    ],
+    [
+      "2027-08-28",
+      "2027-09-05"
+    ],
+    [
+      "2027-10-27",
+      "2027-10-29"
+    ],
+    [
+      "2027-12-04",
+      "2027-12-31"
+    ]
+  ],
+  "publicDates": [
+    "2026-01-01",
+    "2026-02-17",
+    "2026-02-18",
+    "2026-02-19",
+    "2026-02-20",
+    "2026-03-21",
+    "2026-03-22",
+    "2026-03-23",
+    "2026-05-01",
+    "2026-05-27",
+    "2026-05-31",
+    "2026-06-01",
+    "2026-06-02",
+    "2026-06-17",
+    "2026-08-24",
+    "2026-08-25",
+    "2026-08-31",
+    "2026-09-16",
+    "2026-11-08",
+    "2026-11-09",
+    "2026-12-25"
+  ],
+  "customDates": {},
+  "holidayYears": [
+    2026
+  ],
+  "schoolSources": [
+    "https://www.moe.gov.my/storage/files/shares/Takwim/Takwim%20Persekolahan/Kalendar%20Akademik%202026.pdf",
+    "https://www.moe.gov.my/storage/files/shares/Takwim/Takwim%20Persekolahan/Kalendar%20Akademik%20Tahun%202027.pdf"
+  ],
+  "publicSource": "https://www.melaka.gov.my/rakyat/info-rakyat/hari-kelepasan-am-negeri-melaka-2026.html"
+}</script>
+<script>
+(function(){
+  const config=JSON.parse(document.getElementById('pricingConfig').textContent);
+  const money=value=>'RM'+Number(value).toLocaleString('ms-MY');
+  function nightRate(date){
+    const custom=config.customDates[date];
+    if(custom!==undefined) return {amount:custom,label:'Harga khas'};
+    const isHoliday=config.publicDates.includes(date)||config.schoolRanges.some(([start,end])=>date>=start&&date<=end);
+    if(isHoliday) return {amount:config.holiday,label:'Cuti'};
+    const day=new Date(date+'T12:00:00').getDay();
+    return day===5||day===6 ? {amount:config.weekend,label:'Jumaat–Sabtu'} : {amount:config.weekday,label:'Ahad–Khamis'};
+  }
+  function quote(start,end){
+    const rows=[];
+    const date=new Date(start+'T12:00:00Z'),last=new Date(end+'T12:00:00Z');
+    if(!Number.isFinite(+date)||!Number.isFinite(+last)||date>=last) return {rows,subtotal:0,discount:0,total:0,provisional:false};
+    while(date<last){
+      const key=date.toISOString().slice(0,10);
+      rows.push({date:key,...nightRate(key)});
+      date.setUTCDate(date.getUTCDate()+1);
+    }
+    const subtotal=rows.reduce((sum,row)=>sum+row.amount,0);
+    const discount=rows.length===2 ? Math.min(100,subtotal) : 0;
+    return {rows,subtotal,discount,total:subtotal-discount,provisional:rows.some(row=>!config.holidayYears.includes(Number(row.date.slice(0,4)))&&config.customDates[row.date]===undefined)};
+  }
+  window.villaPricing={config,money,nightRate,quote};
+})();
+</script>
+
 <script type="module">
 import{initializeApp}from"https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js";
 import{getFirestore,collection,onSnapshot,addDoc,serverTimestamp}from"https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
@@ -142,6 +287,7 @@ messagingSenderId:"907809196867",
 appId:"1:907809196867:web:b030f3636e6dcef3f83df6",
 measurementId:"G-0BH80KPN87"};
 
+const {money,nightRate,quote}=window.villaPricing;
 const app=initializeApp(firebaseConfig),db=getFirestore(app);
 const $=id=>document.getElementById(id);
 
@@ -381,7 +527,13 @@ function calcBookingNights(){
   const a=$("bookingCheckIn").value,b=$("bookingCheckOut").value;
   let n=0;
   if(a&&b) n=Math.max(0,Math.round((new Date(b+"T00:00:00")-new Date(a+"T00:00:00"))/86400000));
-  $("bookingNights").innerHTML=`Jumlah malam: <b>${n}</b>`;
+  const priced=quote(a,b);
+  $("bookingNights").innerHTML=`Jumlah malam: <b>${n}</b>
+    <div class="quoteRows">${priced.rows.map(row=>`<div class="quoteRow"><span>${row.date} · ${row.label}</span><b>${money(row.amount)}</b></div>`).join("")}</div>
+    ${priced.discount?`<div class="quoteRow"><span>Jumlah sebelum diskaun</span><b>${money(priced.subtotal)}</b></div><div class="quoteRow"><span>Diskaun tempahan 2 malam</span><b>−${money(priced.discount)}</b></div>`:""}
+    <div class="quoteRow quoteTotal"><span>Jumlah sewaan</span><b>${money(priced.total)}</b></div>
+    <div class="rateNote">Harga sewaan sahaja. Security Deposit RM300 diurus berasingan.</div>
+    ${priced.provisional?'<div class="quoteCaution">Anggaran ini memerlukan pengesahan Admin bagi cuti umum tahun pilihan.</div>':''}`;
   return n;
 }
 
@@ -446,6 +598,7 @@ async function submitBookingRequest(e){
       note:"Guest booking request dari Public Calendar — click AVAILABLE date",
       createdAt:serverTimestamp(),updatedAt:serverTimestamp()
     });
+    const priced=quote(checkIn,checkOut);
     const requestId=ref.id;
     const adminRequestUrl=ADMIN_URL+"?request="+encodeURIComponent(requestId);
     const message=`🏡 *BOOKING ENQUIRY – THE 5R VILLA*
@@ -460,6 +613,10 @@ Hi Admin, saya ingin membuat tempahan.
 📅 *Check-out:* ${checkOut}
 🌙 *Jumlah malam:* ${nights}
 👥 *Jumlah tetamu:* ${guests}
+
+${priced.discount?`Jumlah sebelum diskaun: ${money(priced.subtotal)}\nDiskaun tempahan 2 malam: −${money(priced.discount)}\n`:""}💰 *Jumlah sewaan:* ${money(priced.total)}${priced.provisional?' (anggaran, cuti umum perlu disahkan Admin)':''}
+${priced.rows.map(row=>`${row.date} · ${money(row.amount)}`).join('\n')}
+Security Deposit RM300 diurus berasingan.
 
 🟢 Tarikh telah disemak melalui Live Calendar THE 5R VILLA.
 
@@ -506,6 +663,11 @@ function render(){
 
   const names=["Januari","Februari","Mac","April","Mei","Jun","Julai","Ogos","September","Oktober","November","Disember"];
   $("month").textContent=names[m]+" "+y;
+  const pricing=window.villaPricing.config;
+  $("rateLegend").textContent=`Ahad–Khamis ${money(pricing.weekday)} · Jumaat–Sabtu ${money(pricing.weekend)} · Cuti umum / sekolah ${money(pricing.holiday)} setiap malam`;
+  $("rateCoverage").textContent=pricing.holidayYears.includes(y)
+    ? "Kadar cuti mengikut cuti umum Melaka dan cuti sekolah Kumpulan B. Harga khas mengatasi kadar biasa."
+    : "Harga tahun ini ialah anggaran. Kadar cuti umum perlu disahkan Admin. Cuti sekolah Kumpulan B 2026–2027 telah dimasukkan.";
 
   let out="";
   for(let i=0;i<start;i++) out+='<div class="day empty"></div>';
@@ -513,11 +675,13 @@ function render(){
   for(let d=1;d<=last.getDate();d++){
     const ds=iso(new Date(y,m,d));
     const booked=isBooked(ds);
+    const rate=nightRate(ds);
 
     const past=ds<today;
     const clickable=!booked&&!past;
-    out+=`<div class="day ${booked?"booked":""} ${ds===today?"today":""} ${past?"past":""} ${clickable?"available-click":""}" ${clickable?`data-date="${ds}" role="button" tabindex="0" aria-label="Pilih ${ds} untuk semak tempahan"`:""}>
+    out+=`<div class="day ${booked?"booked":""} ${ds===today?"today":""} ${past?"past":""} ${clickable?"available-click":""}" ${clickable?`data-date="${ds}" role="button" tabindex="0" aria-label="Pilih ${ds}, ${money(rate.amount)} semalam untuk semak tempahan"`:""}>
       <div class="num">${d}</div>
+      <div class="nightlyPrice" title="${rate.label}">${money(rate.amount)}<span class="nightlyUnit">/malam</span></div>
       <div class="state ${booked?"bookedTxt":"availableTxt"}">${booked?"BOOKED":"AVAILABLE"}</div>
     </div>`;
   }
@@ -530,6 +694,7 @@ function render(){
   if($("bookingModal").classList.contains("open")) updateBookingLiveStatus();
 }
 
+window.refreshPricingPreview=()=>{render();calcBookingNights();};
 loadAirbnb();
 airbnbTimer=setInterval(loadAirbnb,60*1000);
 
@@ -545,4 +710,54 @@ window.addEventListener("offline",()=>{
 window.addEventListener("online",()=>{
   setCalendarStatus("Sambungan kembali online. Kalendar akan dikemas kini.", "ok");
 });
-</script></body></html>
+</script>
+<script>
+(function(){
+  if(location.protocol!=='file:') return;
+  const pricing=window.villaPricing;
+  const panel=document.createElement('details');
+  panel.id='localPriceEditor';
+  panel.innerHTML=`<summary><b>Tetapan harga dalam fail ini</b></summary>
+  <p>Ubah kadar atau harga tarikh tertentu, kemudian muat turun index.html untuk diterbitkan. Pratonton ini hanya mengubah fail yang dimuat turun.</p>
+  <form id="priceEditorForm">
+    <label>Ahad–Khamis (RM)<input id="rateWeekday" type="number" min="1" step="1" required></label>
+    <label>Jumaat–Sabtu (RM)<input id="rateWeekend" type="number" min="1" step="1" required></label>
+    <label>Cuti umum / sekolah (RM)<input id="rateHoliday" type="number" min="1" step="1" required></label>
+    <label>Harga khas dari tarikh<input id="rateStart" type="date"></label>
+    <label>Hingga tarikh, termasuk malam tarikh ini<input id="rateEnd" type="date"></label>
+    <label>Harga khas semalam (RM)<input id="rateCustom" type="number" min="1" step="1"></label>
+    <button type="submit">Guna pada pratonton</button><button id="removeCustom" type="button">Reset harga khas julat ini</button>
+  </form><div id="customPriceCount"></div><button id="downloadPricing" type="button">Muat turun index.html</button><p id="pricingEditorStatus" role="status"></p>`;
+  document.querySelector('.card').append(panel);
+  const field=id=>document.getElementById(id);
+  const config=pricing.config;
+  field('rateWeekday').value=config.weekday;field('rateWeekend').value=config.weekend;field('rateHoliday').value=config.holiday;
+  const count=()=>{field('customPriceCount').textContent=Object.keys(config.customDates).length+' tarikh mempunyai harga khas.';};count();
+  function updateRange(remove){
+    const start=field('rateStart').value,end=field('rateEnd').value;
+    if(!start&&!end&&!field('rateCustom').value&&!remove) return true;
+    const value=Number(field('rateCustom').value);
+    if(!start||!end||start>end||(!remove&&(!Number.isInteger(value)||value<1))){field('pricingEditorStatus').textContent='Lengkapkan julat tarikh dan harga khas yang sah.';return false;}
+    const date=new Date(start+'T12:00:00Z'),last=new Date(end+'T12:00:00Z');
+    while(date<=last){const key=date.toISOString().slice(0,10);if(remove) delete config.customDates[key];else config.customDates[key]=value;date.setUTCDate(date.getUTCDate()+1);}
+    return true;
+  }
+  function refresh(){count();window.refreshPricingPreview?.();field('pricingEditorStatus').textContent='Pratonton dikemas kini. Muat turun index.html untuk menyimpan perubahan.';}
+  field('priceEditorForm').addEventListener('submit',event=>{
+    event.preventDefault();if(!updateRange(false))return;
+    config.weekday=Number(field('rateWeekday').value);config.weekend=Number(field('rateWeekend').value);config.holiday=Number(field('rateHoliday').value);refresh();
+  });
+  field('removeCustom').addEventListener('click',()=>{if(updateRange(true))refresh();});
+  field('downloadPricing').addEventListener('click',()=>{
+    const copy=document.documentElement.cloneNode(true);
+    copy.querySelector('#pricingConfig').textContent=JSON.stringify(config,null,2);
+    copy.querySelector('#localPriceEditor')?.remove();
+    copy.querySelector('#calendar').innerHTML='';copy.querySelector('#calendarStatus').textContent='Memuatkan Direct + Airbnb...';copy.querySelector('#calendarStatus').className='';copy.querySelector('#status').textContent='Memuatkan tarikh...';copy.querySelector('#status').className='status';copy.querySelector('#airbnbDiagnostic').textContent='';
+    copy.querySelector('#bookingForm').reset();copy.querySelector('#bookingModal').classList.remove('open');copy.querySelector('#bookingModal').setAttribute('aria-hidden','true');
+    const url=URL.createObjectURL(new Blob(['<!doctype html>\n'+copy.outerHTML],{type:'text/html;charset=utf-8'}));
+    const link=document.createElement('a');link.href=url;link.download='index.html';link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+    field('pricingEditorStatus').textContent='Fail index.html telah dimuat turun.';
+  });
+})();
+</script>
+</body></html>

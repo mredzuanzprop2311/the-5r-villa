@@ -58,9 +58,9 @@ export async function onRequestGet({env}){
   const sources=[{key:'AIRBNB_ICAL_URL',name:'airbnb',label:'Airbnb'},{key:'BOOKING_ICAL_URL',name:'booking.com',label:'Booking.com'}];
   const results=await Promise.allSettled(sources.map(source=>loadSource(env,source)));
   const failed=results.flatMap((r,i)=>r.status==='rejected'?[sources[i].label]:[]);
-  if(failed.length)return json(502,{error:`Sync ${failed.join(' + ')} gagal. Data terakhir dikekalkan.`});
-  const events=results.flatMap(r=>r.value);
-  return json(200,{source:'Airbnb + Booking.com',count:events.length,sources:results.map((r,i)=>({source:sources[i].name,count:r.value.length})),events});
+  const events=results.flatMap(r=>r.status==='fulfilled'?r.value:[]);
+  if(!events.length&&failed.length===sources.length)return json(502,{error:'Semua feed kalendar gagal. Data terakhir dikekalkan.'});
+  return json(200,{source:'Airbnb + Booking.com',complete:failed.length===0,warnings:failed.map(label=>`Sync ${label} gagal. Sila semak pautan iCal.`),count:events.length,sources:results.map((r,i)=>({source:sources[i].name,status:r.status==='fulfilled'?'ready':'error',count:r.status==='fulfilled'?r.value.length:0})),events});
 }
 
 export function onRequestOptions(){return new Response(null,{status:204,headers});}

@@ -444,6 +444,8 @@ async function loadAirbnb(){
       throw new Error(detail);
     }
 
+    const failedSources=(j.sources||[]).filter(row=>row.status==="error").map(row=>row.source);
+    const previousFailed=airbnbData.filter(row=>failedSources.includes(row.source));
     airbnbData=Array.isArray(j.events)
       ? j.events.map(x=>({
           checkIn:String(x.checkIn||""),
@@ -453,7 +455,16 @@ async function loadAirbnb(){
         })).filter(x=>x.checkIn && x.checkOut && x.checkIn<x.checkOut)
       : [];
 
-    airbnbLiveOk=true;
+    airbnbData.push(...previousFailed);
+    airbnbLiveOk=j.complete!==false;
+    if(!airbnbLiveOk){
+      const warning=(j.warnings||[]).join(" ")||"Sebahagian feed belum dapat disahkan.";
+      $("airbnbDiagnostic").textContent=warning;
+      setStatus("⚠️ "+warning+" Semakan tempahan baharu menunggu semua feed berjaya.",true);
+      setCalendarStatus("Sync sebahagian • tarikh daripada sumber yang berjaya dipaparkan.","warn");
+      render();
+      return;
+    }
     if($("airbnbDiagnostic")) $("airbnbDiagnostic").textContent="";
 
     const t=new Date();

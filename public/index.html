@@ -104,7 +104,7 @@ h1{margin-bottom:4px}.sub{color:#667085}.nav{display:flex;align-items:center;jus
   <div data-short="Sab">Sabtu</div>
 </div>
 <div id="calendar" class="calendar"></div>
-<div id="calendarStatus">Memuatkan Direct + Airbnb...</div>
+<div id="calendarStatus">Memuatkan Direct + Airbnb + Booking.com...</div>
 <div id="airbnbDiagnostic" style="margin-top:8px;font-size:12px;color:#7c2d12"></div>
 <div id="status" class="status">Memuatkan tarikh...</div>
 <div class="bookingHint">📅 Tekan mana-mana tarikh <b>AVAILABLE</b> untuk terus buka borang Semak Tempahan.</div>
@@ -115,7 +115,7 @@ h1{margin-bottom:4px}.sub{color:#667085}.nav{display:flex;align-items:center;jus
   <div class="bookingBox" role="dialog" aria-modal="true" aria-labelledby="bookingTitle">
     <button id="bookingClose" class="bookingClose" type="button" aria-label="Tutup">×</button>
     <h2 id="bookingTitle" class="bookingTitle">Semak Tempahan THE 5R VILLA</h2>
-    <div class="bookingSub">Tarikh AVAILABLE yang ditekan akan menjadi Check-in. Lengkapkan maklumat tetamu dan sistem akan semak semula Direct + Airbnb sebelum permintaan dihantar ke Admin.</div>
+    <div class="bookingSub">Tarikh AVAILABLE yang ditekan akan menjadi Check-in. Lengkapkan maklumat tetamu dan sistem akan semak semula Direct + Airbnb + Booking.com sebelum permintaan dihantar ke Admin.</div>
     <form id="bookingForm">
       <div class="bookingGrid">
         <label>Nama
@@ -138,7 +138,7 @@ h1{margin-bottom:4px}.sub{color:#667085}.nav{display:flex;align-items:center;jus
         </label>
       </div>
       <div id="bookingNights" class="bookingInfo">Jumlah malam: <b>1</b></div>
-      <div id="bookingLiveStatus" class="bookingLive">🔄 Semak Direct + Airbnb...</div>
+      <div id="bookingLiveStatus" class="bookingLive">🔄 Semak Direct + Airbnb + Booking.com...</div>
       <div class="bookingFoot">Permintaan akan direkod sebagai <b>PENDING</b>. Tempahan hanya sah selepas Admin THE 5R VILLA membuat pengesahan.</div>
       <button id="bookingSubmit" class="bookingSubmit" type="submit">Teruskan Booking WhatsApp</button>
     </form>
@@ -324,7 +324,7 @@ function setCalendarStatus(message,type=""){
 
 function calendarSourceStatus(){
   const airbnbCount=airbnbLiveOk ? airbnbData.length : mirroredAirbnbData.length;
-  const airbnbLabel=airbnbLiveOk ? "Airbnb Live" : "Airbnb Firebase";
+  const airbnbLabel=airbnbLiveOk ? "Airbnb + Booking.com Live" : "OTA sandaran";
 
   if(firestoreData.length===0){
     return {
@@ -367,7 +367,7 @@ onSnapshot(
 
       if(!d.checkIn || !d.checkOut || d.checkIn>=d.checkOut) return;
 
-      if(d.source==="airbnb"){
+      if(["airbnb","booking.com"].includes(d.source)){
         mirroredAirbnbData.push(d);
       }else{
         firestoreData.push(d);
@@ -424,12 +424,12 @@ function explainAirbnbError(err){
     return "Cloudflare Pages Function belum tersedia pada site ini.";
   }
 
-  return raw || "Airbnb Live Sync gagal atas sebab tidak diketahui.";
+  return raw || "Sync Airbnb / Booking.com gagal atas sebab tidak diketahui.";
 }
 
 async function loadAirbnb(){
   try{
-    setStatus("🔄 Auto Sync: semak Airbnb + Direct...");
+    setStatus("🔄 Auto Sync: semak Airbnb + Booking.com + Direct...");
     const r=await fetch("/api/airbnb-availability?t="+Date.now(),{
       cache:"no-store"
     });
@@ -444,22 +444,33 @@ async function loadAirbnb(){
       throw new Error(detail);
     }
 
+    const failedSources=(j.sources||[]).filter(row=>row.status==="error").map(row=>row.source);
+    const previousFailed=airbnbData.filter(row=>failedSources.includes(row.source));
     airbnbData=Array.isArray(j.events)
       ? j.events.map(x=>({
           checkIn:String(x.checkIn||""),
           checkOut:String(x.checkOut||""),
           status:"booked",
-          source:"airbnb"
+          source:String(x.source||"airbnb").toLowerCase()
         })).filter(x=>x.checkIn && x.checkOut && x.checkIn<x.checkOut)
       : [];
 
-    airbnbLiveOk=true;
+    airbnbData.push(...previousFailed);
+    airbnbLiveOk=j.complete!==false;
+    if(!airbnbLiveOk){
+      const warning=(j.warnings||[]).join(" ")||"Sebahagian feed belum dapat disahkan.";
+      $("airbnbDiagnostic").textContent=warning;
+      setStatus("⚠️ "+warning+" Semakan tempahan baharu menunggu semua feed berjaya.",true);
+      setCalendarStatus("Sync sebahagian • tarikh daripada sumber yang berjaya dipaparkan.","warn");
+      render();
+      return;
+    }
     if($("airbnbDiagnostic")) $("airbnbDiagnostic").textContent="";
 
     const t=new Date();
-    setStatus(`✅ Live Direct aktif • Airbnb ${airbnbData.length} rekod • dikemas kini ${t.toLocaleTimeString("ms-MY",{hour:"2-digit",minute:"2-digit"})}`);
+    setStatus(`✅ Live Direct aktif • Airbnb + Booking.com ${airbnbData.length} rekod • dikemas kini ${t.toLocaleTimeString("ms-MY",{hour:"2-digit",minute:"2-digit"})}`);
     setCalendarStatus(
-      `Live Calendar aktif • Direct ${firestoreData.length} • Airbnb Live ${airbnbData.length}`,
+      `Live Calendar aktif • Direct ${firestoreData.length} • Airbnb + Booking.com Live ${airbnbData.length}`,
       "ok"
     );
     render();
@@ -468,27 +479,27 @@ async function loadAirbnb(){
     airbnbLiveOk=false;
 
     const reason=explainAirbnbError(e);
-    if($("airbnbDiagnostic")) $("airbnbDiagnostic").textContent="Airbnb Live: "+reason;
+    if($("airbnbDiagnostic")) $("airbnbDiagnostic").textContent="Sync OTA: "+reason;
 
     // Important fallback:
     // use sanitized Airbnb records already mirrored in Firestore/publicAvailability.
     // This prevents Airbnb booked dates from becoming AVAILABLE if the Netlify
     // function or AIRBNB_ICAL_URL environment variable is temporarily unavailable.
     setStatus(
-      `⚠️ Airbnb Live Sync gagal • ${reason} • Guna backup Firebase ${mirroredAirbnbData.length} rekod.`,
+      `⚠️ Sync Airbnb / Booking.com gagal • ${reason} • Guna backup Firebase ${mirroredAirbnbData.length} rekod.`,
       true
     );
 
     if(mirroredAirbnbData.length){
       setCalendarStatus(
         firestoreData.length
-          ? `Backup Calendar aktif • Direct ${firestoreData.length} • Airbnb Firebase ${mirroredAirbnbData.length}`
+          ? `Backup Calendar aktif • Direct ${firestoreData.length} • OTA sandaran ${mirroredAirbnbData.length}`
           : `Airbnb backup aktif ${mirroredAirbnbData.length} • Direct belum disync dari Admin`,
         "warn"
       );
     }else{
       setCalendarStatus(
-        "Airbnb Live Sync gagal dan backup Firebase belum ada. Sila sync Airbnb dari Admin.",
+        "Sync Airbnb / Booking.com gagal dan backup Firebase belum ada. Sila sync Airbnb dari Admin.",
         "bad"
       );
     }
@@ -498,7 +509,7 @@ async function loadAirbnb(){
 }
 
 function isBooked(day){
-  const effectiveAirbnb = airbnbLiveOk ? airbnbData : mirroredAirbnbData;
+  const effectiveAirbnb = airbnbLiveOk ? airbnbData : [...airbnbData,...mirroredAirbnbData];
   const all=[...firestoreData,...effectiveAirbnb];
 
   return all.some(b=>
@@ -511,7 +522,7 @@ function isBooked(day){
 }
 
 function stayOverlapsBooked(checkIn,checkOut){
-  const effectiveAirbnb=airbnbLiveOk ? airbnbData : mirroredAirbnbData;
+  const effectiveAirbnb=airbnbLiveOk ? airbnbData : [...airbnbData,...mirroredAirbnbData];
   return [...firestoreData,...effectiveAirbnb].some(b=>
     b.status!=="cancelled" && b.checkIn && b.checkOut &&
     checkIn < b.checkOut && checkOut > b.checkIn
@@ -520,7 +531,7 @@ function stayOverlapsBooked(checkIn,checkOut){
 
 function bookingSourcesReady(){
   // Fail closed if Direct cloud is unreadable or Airbnb Live failed without any Firebase backup.
-  return directLive && (airbnbLiveOk || mirroredAirbnbData.length>0);
+  return directLive && airbnbLiveOk;
 }
 
 function calcBookingNights(){
@@ -546,7 +557,7 @@ function updateBookingLiveStatus(){
   if(a<today){stop("⚠️ Check-in tidak boleh tarikh yang telah lepas.","background:#fffbeb;color:#92400e;border:1px solid #fde68a;font-weight:700");return;}
   if(a>=b){stop("⚠️ Check-out mesti selepas Check-in.","background:#fffbeb;color:#92400e;border:1px solid #fde68a;font-weight:700");return;}
   if(!bookingSourcesReady()){
-    stop("🔄 Semakan penuh Direct + Airbnb belum tersedia. Hantaran dihentikan sementara untuk elak double booking.","background:#eff6ff;color:#1d4ed8;border:1px solid #bfdbfe;font-weight:700");return;
+    stop("🔄 Semakan penuh Direct + Airbnb + Booking.com belum tersedia. Hantaran dihentikan sementara untuk elak double booking.","background:#eff6ff;color:#1d4ed8;border:1px solid #bfdbfe;font-weight:700");return;
   }
   if(stayOverlapsBooked(a,b)){
     stop("🔴 BOOKED — sekurang-kurangnya satu malam dalam pilihan ini sudah ditempah. Sila tukar tarikh.","background:#fef2f2;color:#b91c1c;border:2px solid #fecaca;font-weight:700");return;
@@ -584,7 +595,7 @@ async function submitBookingRequest(e){
   const checkOut=$("bookingCheckOut").value;
 
   if(!guestName||!phone||!residence||!checkIn||!checkOut||nights<1){alert("Sila lengkapkan semua maklumat tempahan.");return;}
-  if(!bookingSourcesReady()){updateBookingLiveStatus();alert("Semakan Direct + Airbnb belum lengkap. Permintaan dihentikan sementara untuk elak double booking.");return;}
+  if(!bookingSourcesReady()){updateBookingLiveStatus();alert("Semakan Direct + Airbnb + Booking.com belum lengkap. Permintaan dihentikan sementara untuk elak double booking.");return;}
   if(stayOverlapsBooked(checkIn,checkOut)){updateBookingLiveStatus();alert("🔴 TARIKH SUDAH BOOKED. Sila pilih tarikh lain.");return;}
 
   const btn=$("bookingSubmit");
@@ -752,7 +763,7 @@ window.addEventListener("online",()=>{
     const copy=document.documentElement.cloneNode(true);
     copy.querySelector('#pricingConfig').textContent=JSON.stringify(config,null,2);
     copy.querySelector('#localPriceEditor')?.remove();
-    copy.querySelector('#calendar').innerHTML='';copy.querySelector('#calendarStatus').textContent='Memuatkan Direct + Airbnb...';copy.querySelector('#calendarStatus').className='';copy.querySelector('#status').textContent='Memuatkan tarikh...';copy.querySelector('#status').className='status';copy.querySelector('#airbnbDiagnostic').textContent='';
+    copy.querySelector('#calendar').innerHTML='';copy.querySelector('#calendarStatus').textContent='Memuatkan Direct + Airbnb + Booking.com...';copy.querySelector('#calendarStatus').className='';copy.querySelector('#status').textContent='Memuatkan tarikh...';copy.querySelector('#status').className='status';copy.querySelector('#airbnbDiagnostic').textContent='';
     copy.querySelector('#bookingForm').reset();copy.querySelector('#bookingModal').classList.remove('open');copy.querySelector('#bookingModal').setAttribute('aria-hidden','true');
     const url=URL.createObjectURL(new Blob(['<!doctype html>\n'+copy.outerHTML],{type:'text/html;charset=utf-8'}));
     const link=document.createElement('a');link.href=url;link.download='index.html';link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
